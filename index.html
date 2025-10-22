@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OORUM BLOOD - Blood Donor Registry</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .app-header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #c81e1e;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            letter-spacing: 2px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .user-details {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .user-type {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .logout-btn {
+            background: #c81e1e;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #a01818;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .login-container {
+            max-width: 450px;
+            margin: 80px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-title {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .user-type-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .toggle-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .toggle-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .toggle-link a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c00;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .success-message {
+            background: #efe;
+            color: #0a0;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .card-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .card-subtitle {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .search-select {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f8f9fa;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #555;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .blood-group {
+            font-weight: bold;
+            color: #c81e1e;
+            font-size: 16px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .donation-history {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .donation-item {
+            padding: 15px;
+            border: 2px solid #f0f0f0;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .donation-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.2);
+        }
+
+        .donation-date {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .donation-location {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .certificate-btn {
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .certificate-btn:hover {
+            background: #218838;
+        }
+
+        .notification-badge {
+            position: relative;
+            display: inline-block;
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .app-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .search-bar {
+                flex-direction: column;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen">
+        <div class="login-container">
+            <div class="login-header">
+                <h1 class="app-title" style="color: #c81e1e; text-align: center;">OORUM BLOOD</h1>
+                <p style="text-align: center; color: #666; margin-top: 10px;">Save Lives, Donate Blood</p>
+            </div>
+
+            <div class="user-type-toggle">
+                <button class="toggle-btn active" onclick="switchUserType('donor')">Donor</button>
+                <button class="toggle-btn" onclick="switchUserType('admin')">Lab Admin</button>
+            </div>
+
+            <div id="errorMessage" class="error-message hidden"></div>
+            <div id="successMessage" class="success-message hidden"></div>
+
+            <!-- Login Form -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="loginEmail" required placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="loginPassword" required placeholder="Enter your password">
+                </div>
+                <button type="submit" class="submit-btn">Login</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" id="regName" required placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="regEmail" required placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="regPassword" required placeholder="Create a password">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Place</label>
+                    <input type="text" class="form-input" id="regPlace" required placeholder="Enter your city/area">
+                </div>
+                
+                <!-- Donor specific fields -->
+                <div id="donorFields">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Age</label>
+                            <input type="number" class="form-input" id="regAge" min="18" max="65" placeholder="Age (18-65)">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Blood Group</label>
+                            <select class="form-input" id="regBloodGroup">
+                                <option value="">Select</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" class="form-input" id="regPhone" placeholder="Enter your phone number">
+                    </div>
+                </div>
+
+                <!-- Admin specific fields -->
+                <div id="adminFields" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label">Institute Name</label>
+                        <input type="text" class="form-input" id="regInstitute" placeholder="Enter your institute name">
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">Register</button>
+            </form>
+
+            <div class="toggle-link">
+                <span id="toggleText">Don't have an account? <a href="#" onclick="toggleForm(); return false;">Register here</a></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Donor Dashboard -->
+    <div id="donorDashboard" class="hidden">
+        <div class="app-header">
+            <h1 class="app-title">OORUM BLOOD</h1>
+            <div class="user-info">
+                <div class="user-avatar" id="donorAvatar">D</div>
+                <div class="user-details">
+                    <div class="user-name" id="donorName">Donor Name</div>
+                    <div class="user-type">Blood Donor</div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Stats Dashboard -->
+            <div class="dashboard">
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Blood Group</div>
+                            <div class="card-value blood-group" id="donorBloodGroup">O+</div>
+                        </div>
+                        <div class="card-icon" style="background: #fee;">
+                            <span style="color: #c81e1e;">🩸</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Total Donations</div>
+                            <div class="card-value" id="donorTotalDonations">0</div>
+                            <div class="card-subtitle">Lives Saved</div>
+                        </div>
+                        <div class="card-icon" style="background: #e3f2fd;">
+                            <span style="color: #2196f3;">💉</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Donation Status</div>
+                            <div class="badge badge-success" id="donorEligibility">Eligible</div>
+                            <div class="card-subtitle" id="donorLastDonation">Last: Never</div>
+                        </div>
+                        <div class="card-icon" style="background: #e8f5e9;">
+                            <span style="color: #4caf50;">✓</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Notifications</div>
+                            <div class="notification-badge">
+                                <span style="font-size: 36px;">🔔</span>
+                                <span class="notification-count" id="notificationCount">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Donation History Section -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">My Donation History</h2>
+                    <button class="btn btn-primary" onclick="downloadCertificate()">Download All Certificates</button>
+                </div>
+                <div id="donationHistoryList" class="donation-history">
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <p>No donation history yet. Your journey to save lives starts here!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications Section -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Emergency Requests</h2>
+                </div>
+                <div id="notificationsList">
+                    <div class="empty-state">
+                        <div class="empty-icon">📢</div>
+                        <p>No emergency requests at the moment</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lab Admin Dashboard -->
+    <div id="adminDashboard" class="hidden">
+        <div class="app-header">
+            <h1 class="app-title">OORUM BLOOD</h1>
+            <div class="user-info">
+                <div class="user-avatar" id="adminAvatar">A</div>
+                <div class="user-details">
+                    <div class="user-name" id="adminName">Admin Name</div>
+                    <div class="user-type" id="adminInstitute">Lab Admin</div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Admin Stats Dashboard -->
+            <div class="dashboard">
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Total Blood Units</div>
+                            <div class="card-value" id="totalUnits">0</div>
+                            <div class="card-subtitle">Units Available</div>
+                        </div>
+                        <div class="card-icon" style="background: #fee;">
+                            <span style="color: #c81e1e;">🩸</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Registered Donors</div>
+                            <div class="card-value" id="totalDonors">0</div>
+                            <div class="card-subtitle">In Database</div>
+                        </div>
+                        <div class="card-icon" style="background: #e3f2fd;">
+                            <span style="color: #2196f3;">👥</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Eligible Donors</div>
+                            <div class="card-value" id="eligibleDonors">0</div>
+                            <div class="card-subtitle">Ready to Donate</div>
+                        </div>
+                        <div class="card-icon" style="background: #e8f5e9;">
+                            <span style="color: #4caf50;">✓</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Low Stock Alert</div>
+                            <div class="card-value" id="lowStockCount">0</div>
+                            <div class="card-subtitle">Need Attention</div>
+                        </div>
+                        <div class="card-icon" style="background: #fff3cd;">
+                            <span style="color: #856404;">⚠️</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Blood Stock Section -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Blood Stock Inventory</h2>
+                    <button class="btn btn-primary" onclick="showAddStockModal()">Add Stock</button>
+                </div>
+
+                <div class="search-bar">
+                    <select class="search-select" id="stockBloodFilter" onchange="filterStock()">
+                        <option value="">All Blood Groups</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                    </select>
+                    <input type="text" class="search-input" id="stockAreaFilter" placeholder="Filter by area..." onkeyup="filterStock()">
+                    <select class="search-select" id="stockSortBy" onchange="filterStock()">
+                        <option value="bloodGroup">Sort by Blood Group</option>
+                        <option value="area">Sort by Area</option>
+                        <option value="unitsAsc">Sort by Units (Low to High)</option>
+                        <option value="unitsDesc">Sort by Units (High to Low)</option>
+                    </select>
+                </div>
+
+                <div class="table-container">
+                    <table id="stockTable">
+                        <thead>
+                            <tr>
+                                <th>Blood Group</th>
+                                <th>Area</th>
+                                <th>Units Available</th>
+                                <th>Status</th>
+                                <th>Last Updated</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stockTableBody">
+                            <tr>
+                                <td colspan="6">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">📦</div>
+                                        <p>No blood stock data available</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Donor List Section -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Donor Directory</h2>
+                    <button class="btn btn-primary" onclick="exportDonors()">Export to CSV</button>
+                </div>
+
+                <div class="search-bar">
+                    <input type="text" class="search-input" id="donorSearchName" placeholder="Search by name..." onkeyup="filterDonors()">
+                    <select class="search-select" id="donorSearchBlood" onchange="filterDonors()">
+                        <option value="">All Blood Groups</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                    </select>
+                    <input type="text" class="search-input" id="donorSearchPlace" placeholder="Search by place..." onkeyup="filterDonors()">
+                    <select class="search-select" id="donorEligibilityFilter" onchange="filterDonors()">
+                        <option value="">All Donors</option>
+                        <option value="eligible">Eligible Only</option>
+                        <option value="notEligible">Not Eligible</option>
+                    </select>
+                </div>
+
+                <div class="table-container">
+                    <table id="donorTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Blood Group</th>
+                                <th>Place</th>
+                                <th>Phone</th>
+                                <th>Total Donations</th>
+                                <th>Eligibility</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="donorTableBody">
+                            <tr>
+                                <td colspan="7">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">👥</div>
+                                        <p>No donors registered yet</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Stock Modal -->
+    <div id="addStockModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Blood Stock</h3>
+                <button class="close-btn" onclick="closeModal('addStockModal')">&times;</button>
+            </div>
+            <form onsubmit="handleAddStock(event)">
+                <div class="form-group">
+                    <label class="form-label">Blood Group</label>
+                    <select class="form-input" id="stockBloodGroup" required>
+                        <option value="">Select Blood Group</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Area</label>
+                    <input type="text" class="form-input" id="stockArea" required placeholder="Enter area/location">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Units to Add</label>
+                    <input type="number" class="form-input" id="stockUnits" min="1" required placeholder="Enter number of units">
+                </div>
+                <button type="submit" class="submit-btn">Add Stock</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Request Donation Modal -->
+    <div id="requestDonationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Request Donation</h3>
+                <button class="close-btn" onclick="closeModal('requestDonationModal')">&times;</button>
+            </div>
+            <div id="requestDonorInfo"></div>
+            <form onsubmit="handleRequestDonation(event)">
+                <div class="form-group">
+                    <label class="form-label">Collection Location</label>
+                    <input type="text" class="form-input" id="collectionLocation" required placeholder="Enter collection location">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Units Required</label>
+                    <input type="number" class="form-input" id="unitsRequired" min="1" max="4" value="1" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Additional Notes</label>
+                    <textarea class="form-input" id="requestNotes" rows="3" placeholder="Any special instructions..."></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Send Request</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let currentUser = {
+                    donorId: 'D1001',
+                    name: 'Rajesh Kumar',
+                    email: 'rajesh@email.com',
+                    password: 'pass123',
+                    place: 'Delhi',
+                    age: 28,
+                    bloodGroup: 'O+',
+                    phone: '9876543210',
+                    lastDonationDate: '2024-07-15',
+                    totalDonations: 0
+                };
+        let currentUserType = 'donor';
+        let isLoginMode = true;
+        let donors = [];
+        let admins = [];
+        let donations = [];
+        let bloodStock = [];
+        let selectedDonor = null;
+
+        // Initialize application
+        function init() {
+            loadMockData();
+            handleLogin();
+            
+        }
+
+        // Load mock data (simulating CSV data)
+        async function loadMockData() {
+            // Attempt to fetch from backend server first
+            try {
+                const [donorsRes, stockRes, donationsRes] = await Promise.all([
+                    fetch('http://localhost:8080/api/donors'),
+                    fetch('http://localhost:8080/api/stock'),
+                    fetch('http://localhost:8080/api/donations')
+                ]);
+
+                if (donorsRes.ok && stockRes.ok && donationsRes.ok) {
+                    // parse donors CSV
+                    const donorsCsv = await donorsRes.text();
+                    donors = parseCsvToObjects(donorsCsv);
+
+                    const stockCsv = await stockRes.text();
+                    bloodStock = parseCsvToObjects(stockCsv);
+
+                    const donationsCsv = await donationsRes.text();
+                    donations = parseCsvToObjects(donationsCsv);
+
+                    console.log('Loaded data from backend server.');
+                    return;
+                }
+            } catch (err) {
+                console.warn('Backend not available, using local mock data.', err);
+            }
+
+            // Fallback to embedded mock data (unchanged)
+            donors = [
+                {
+                    donorId: 'D1001',
+                    name: 'Rajesh Kumar',
+                    email: 'rajesh@email.com',
+                    password: 'pass123',
+                    place: 'Delhi',
+                    age: 28,
+                    bloodGroup: 'O+',
+                    phone: '9876543210',
+                    lastDonationDate: '2024-07-15',
+                    totalDonations: 5
+                },
+                {
+                    donorId: 'D1002',
+                    name: 'Priya Sharma',
+                    email: 'priya@email.com',
+                    password: 'pass123',
+                    place: 'Mumbai',
+                    age: 25,
+                    bloodGroup: 'A+',
+                    phone: '9876543211',
+                    lastDonationDate: null,
+                    totalDonations: 0
+                },
+                {
+                    donorId: 'D1003',
+                    name: 'Amit Patel',
+                    email: 'amit@email.com',
+                    password: 'pass123',
+                    place: 'Delhi',
+                    age: 32,
+                    bloodGroup: 'B+',
+                    phone: '9876543212',
+                    lastDonationDate: '2024-09-20',
+                    totalDonations: 3
+                }
+            ];
+
+            admins = [
+                {
+                    adminId: 'A1001',
+                    name: 'Dr. Suresh Verma',
+                    email: 'admin@email.com',
+                    password: 'admin123',
+                    place: 'Delhi',
+                    instituteName: 'City Blood Bank'
+                }
+            ];
+
+            donations = [
+                {
+                    recordId: 'R1001',
+                    donorId: 'D1001',
+                    donorName: 'Rajesh Kumar',
+                    bloodGroup: 'O+',
+                    donationDate: '2024-07-15',
+                    location: 'City Blood Bank, Delhi',
+                    adminName: 'Dr. Suresh Verma',
+                    unitsCollected: 1
+                },
+                {
+                    recordId: 'R1002',
+                    donorId: 'D1001',
+                    donorName: 'Rajesh Kumar',
+                    bloodGroup: 'O+',
+                    donationDate: '2024-04-10',
+                    location: 'Central Hospital, Delhi',
+                    adminName: 'Dr. Suresh Verma',
+                    unitsCollected: 1
+                }
+            ];
+
+            bloodStock = [
+                { stockId: 'S_O+_Delhi', bloodGroup: 'O+', area: 'Delhi', unitsAvailable: 25, lastUpdated: '2024-10-15T10:30:00' },
+                { stockId: 'S_A+_Delhi', bloodGroup: 'A+', area: 'Delhi', unitsAvailable: 15, lastUpdated: '2024-10-15T09:15:00' },
+                { stockId: 'S_B+_Delhi', bloodGroup: 'B+', area: 'Delhi', unitsAvailable: 8, lastUpdated: '2024-10-14T14:20:00' },
+                { stockId: 'S_O-_Mumbai', bloodGroup: 'O-', area: 'Mumbai', unitsAvailable: 3, lastUpdated: '2024-10-13T11:00:00' },
+                { stockId: 'S_AB+_Delhi', bloodGroup: 'AB+', area: 'Delhi', unitsAvailable: 12, lastUpdated: '2024-10-15T08:45:00' }
+            ];
+        }
+
+        // helper: parse simple CSV where first line is headers
+        function parseCsvToObjects(csvText) {
+            const lines = csvText.trim().split('\\n').map(l => l.trim());
+            if (lines.length < 2) return [];
+            const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
+            const rows = lines.slice(1);
+            const objs = rows.filter(r => r).map(row => {
+                // simple CSV parsing (handles quoted fields)
+                const values = [];
+                let cur = '';
+                let inQuotes = false;
+                for (let i=0;i<row.length;i++) {
+                    const ch = row[i];
+                    if (ch === '\"') { inQuotes = !inQuotes; continue; }
+                    if (ch === ',' && !inQuotes) { values.push(cur); cur = ''; continue; }
+                    cur += ch;
+                }
+                values.push(cur);
+                const obj = {};
+                for (let i=0;i<headers.length;i++) {
+                    obj[headers[i]] = values[i] !== undefined ? values[i] : '';
+                }
+                return obj;
+            });
+            return objs;
+        }
+
+        // Check if user is logged in
+        function checkSession() {
+            const session = JSON.parse(localStorage.getItem('oorumBloodSession') || 'null');
+            if (True) {
+                currentUser = session.user;
+                currentUserType = session.userType;
+                showDashboard();
+            }
+        }
+
+        // Switch between donor and admin login
+        function switchUserType(type) {
+            currentUserType = type;
+            document.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (!isLoginMode) {
+                document.getElementById('donorFields').classList.toggle('hidden', type === 'admin');
+                document.getElementById('adminFields').classList.toggle('hidden', type === 'donor');
+            }
+        }
+
+        // Toggle between login and register forms
+        function toggleForm() {
+            isLoginMode = !isLoginMode;
+            document.getElementById('loginForm').classList.toggle('hidden', !isLoginMode);
+            document.getElementById('registerForm').classList.toggle('hidden', isLoginMode);
+            
+            if (isLoginMode) {
+                document.getElementById('toggleText').innerHTML = 'Don\'t have an account? <a href="#" onclick="toggleForm(); return false;">Register here</a>';
+            } else {
+                document.getElementById('toggleText').innerHTML = 'Already have an account? <a href="#" onclick="toggleForm(); return false;">Login here</a>';
+                document.getElementById('donorFields').classList.toggle('hidden', currentUserType === 'admin');
+                document.getElementById('adminFields').classList.toggle('hidden', currentUserType === 'donor');
+            }
+            
+            hideMessages();
+        }
+
+        // Handle login
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            let user = null;
+            if (currentUserType === 'donor') {
+                user = donors.find(d => d.email === email && d.password === password);
+            } else {
+                user = admins.find(a => a.email === email && a.password === password);
+            }
+
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('oorumBloodSession', JSON.stringify({ user, userType: currentUserType }));
+                showDashboard();
+            } else {
+                showError('Invalid email or password');
+            }
+        }
+
+        // Handle registration
+        function handleRegister(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const place = document.getElementById('regPlace').value;
+
+            // Check if email already exists
+            const emailExists = currentUserType === 'donor' 
+                ? donors.some(d => d.email === email)
+                : admins.some(a => a.email === email);
+
+            if (emailExists) {
+                showError('Email already registered');
+                return;
+            }
+
+            if (currentUserType === 'donor') {
+                const age = parseInt(document.getElementById('regAge').value);
+                const bloodGroup = document.getElementById('regBloodGroup').value;
+                const phone = document.getElementById('regPhone').value;
+
+                if (age < 18 || age > 65) {
+                    showError('Age must be between 18 and 65');
+                    return;
+                }
+
+                const newDonor = {
+                    donorId: 'D' + (1000 + donors.length + 1),
+                    name, email, password, place, age, bloodGroup, phone,
+                    lastDonationDate: null,
+                    totalDonations: 0
+                };
+                donors.push(newDonor);
+                showSuccess('Registration successful! Please login.');
+            } else {
+                const instituteName = document.getElementById('regInstitute').value;
+                const newAdmin = {
+                    adminId: 'A' + (1000 + admins.length + 1),
+                    name, email, password, place, instituteName
+                };
+                admins.push(newAdmin);
+                showSuccess('Registration successful! Please login.');
+            }
+
+            setTimeout(() => {
+                toggleForm();
+            }, 1500);
+        }
+
+        // Show dashboard based on user type
+        function showDashboard() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            
+            if (currentUserType === 'donor') {
+                document.getElementById('donorDashboard').classList.remove('hidden');
+                loadDonorDashboard();
+            } else {
+                document.getElementById('adminDashboard').classList.remove('hidden');
+                loadAdminDashboard();
+            }
+        }
+
+        // Load donor dashboard
+        function loadDonorDashboard() {
+            document.getElementById('donorName').textContent = currentUser.name;
+            document.getElementById('donorAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+            document.getElementById('donorBloodGroup').textContent = currentUser.bloodGroup;
+            document.getElementById('donorTotalDonations').textContent = currentUser.totalDonations;
+
+            // Check eligibility
+            const eligible = checkEligibility(currentUser.lastDonationDate);
+            const eligibilityBadge = document.getElementById('donorEligibility');
+            if (eligible) {
+                eligibilityBadge.textContent = 'Eligible to Donate';
+                eligibilityBadge.className = 'badge badge-success';
+            } else {
+                eligibilityBadge.textContent = 'Not Eligible';
+                eligibilityBadge.className = 'badge badge-warning';
+            }
+
+            // Last donation date
+            if (currentUser.lastDonationDate) {
+                const date = new Date(currentUser.lastDonationDate);
+                document.getElementById('donorLastDonation').textContent = 
+                    'Last: ' + date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+            } else {
+                document.getElementById('donorLastDonation').textContent = 'Last: Never';
+            }
+
+            // Load donation history
+            loadDonationHistory();
+
+            // Mock notifications
+            document.getElementById('notificationCount').textContent = '2';
+        }
+
+        // Load donation history
+        function loadDonationHistory() {
+            const donorDonations = donations.filter(d => d.donorId === currentUser.donorId);
+            const container = document.getElementById('donationHistoryList');
+
+            if (donorDonations.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <p>No donation history yet. Your journey to save lives starts here!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = donorDonations.map(d => {
+                const date = new Date(d.donationDate);
+                return `
+                    <div class="donation-item">
+                        <div class="donation-date">${date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
+                        <div class="donation-location">📍 ${d.location}</div>
+                        <div style="color: #666; font-size: 14px; margin-top: 5px;">Collected by: ${d.adminName}</div>
+                        <div style="color: #666; font-size: 14px;">Units: ${d.unitsCollected}</div>
+                        <button class="certificate-btn" onclick="downloadSingleCertificate('${d.recordId}')">Download Certificate</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Load admin dashboard
+        function loadAdminDashboard() {
+            document.getElementById('adminName').textContent = currentUser.name;
+            document.getElementById('adminAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+            document.getElementById('adminInstitute').textContent = currentUser.instituteName;
+
+            // Calculate stats
+            const totalUnits = bloodStock.reduce((sum, s) => sum + s.unitsAvailable, 0);
+            const eligibleCount = donors.filter(d => checkEligibility(d.lastDonationDate)).length;
+            const lowStock = bloodStock.filter(s => s.unitsAvailable < 10).length;
+
+            document.getElementById('totalUnits').textContent = totalUnits;
+            document.getElementById('totalDonors').textContent = donors.length;
+            document.getElementById('eligibleDonors').textContent = eligibleCount;
+            document.getElementById('lowStockCount').textContent = lowStock;
+
+            // Load tables
+            loadStockTable();
+            loadDonorTable();
+        }
+
+        // Load stock table
+        function loadStockTable() {
+            const tbody = document.getElementById('stockTableBody');
+            
+            if (bloodStock.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <div class="empty-icon">📦</div>
+                                <p>No blood stock data available</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = bloodStock.map(stock => {
+                const status = stock.unitsAvailable < 5 ? 'Critical' : 
+                              stock.unitsAvailable < 10 ? 'Low' : 'Good';
+                const badgeClass = stock.unitsAvailable < 5 ? 'badge-danger' : 
+                                  stock.unitsAvailable < 10 ? 'badge-warning' : 'badge-success';
+                const date = new Date(stock.lastUpdated);
+                
+                return `
+                    <tr>
+                        <td><span class="blood-group">${stock.bloodGroup}</span></td>
+                        <td>${stock.area}</td>
+                        <td><strong>${stock.unitsAvailable}</strong></td>
+                        <td><span class="badge ${badgeClass}">${status}</span></td>
+                        <td>${date.toLocaleDateString('en-IN')}</td>
+                        <td>
+                            <button class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px;" onclick="updateStock('${stock.stockId}', 1)">+1</button>
+                            <button class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px;" onclick="updateStock('${stock.stockId}', -1)">-1</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Load donor table
+        function loadDonorTable() {
+            const tbody = document.getElementById('donorTableBody');
+            
+            if (donors.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <div class="empty-icon">👥</div>
+                                <p>No donors registered yet</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = donors.map(donor => {
+                const eligible = checkEligibility(donor.lastDonationDate);
+                const eligibilityBadge = eligible ? 
+                    '<span class="badge badge-success">Eligible</span>' :
+                    '<span class="badge badge-warning">Not Eligible</span>';
+                
+                return `
+                    <tr>
+                        <td><strong>${donor.name}</strong></td>
+                        <td><span class="blood-group">${donor.bloodGroup}</span></td>
+                        <td>${donor.place}</td>
+                        <td>${donor.phone}</td>
+                        <td>${donor.totalDonations}</td>
+                        <td>${eligibilityBadge}</td>
+                        <td>
+                            ${eligible ? 
+                                `<button class="btn btn-success" style="font-size: 12px; padding: 6px 12px;" onclick="requestDonation('${donor.donorId}')">Request</button>` :
+                                `<button class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px;" disabled>Not Available</button>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Check if donor is eligible (90 days since last donation)
+        function checkEligibility(lastDonationDate) {
+            if (!lastDonationDate) return true;
+            
+            const lastDate = new Date(lastDonationDate);
+            const today = new Date();
+            const daysDiff = Math.floor((today - lastDate) / (1000 * 60 * 60 * 24));
+            
+            return daysDiff >= 90;
+        }
+
+        // Filter stock
+        function filterStock() {
+            const bloodFilter = document.getElementById('stockBloodFilter').value;
+            const areaFilter = document.getElementById('stockAreaFilter').value.toLowerCase();
+            const sortBy = document.getElementById('stockSortBy').value;
+
+            let filtered = bloodStock.filter(stock => {
+                const bloodMatch = !bloodFilter || stock.bloodGroup === bloodFilter;
+                const areaMatch = !areaFilter || stock.area.toLowerCase().includes(areaFilter);
+                return bloodMatch && areaMatch;
+            });
+
+            // Sort
+            if (sortBy === 'bloodGroup') {
+                filtered.sort((a, b) => a.bloodGroup.localeCompare(b.bloodGroup));
+            } else if (sortBy === 'area') {
+                filtered.sort((a, b) => a.area.localeCompare(b.area));
+            } else if (sortBy === 'unitsAsc') {
+                filtered.sort((a, b) => a.unitsAvailable - b.unitsAvailable);
+            } else if (sortBy === 'unitsDesc') {
+                filtered.sort((a, b) => b.unitsAvailable - a.unitsAvailable);
+            }
+
+            // Update display (temporarily modify bloodStock for display)
+            const originalStock = [...bloodStock];
+            bloodStock = filtered;
+            loadStockTable();
+            bloodStock = originalStock;
+        }
+
+        // Filter donors
+        function filterDonors() {
+            const nameFilter = document.getElementById('donorSearchName').value.toLowerCase();
+            const bloodFilter = document.getElementById('donorSearchBlood').value;
+            const placeFilter = document.getElementById('donorSearchPlace').value.toLowerCase();
+            const eligibilityFilter = document.getElementById('donorEligibilityFilter').value;
+
+            let filtered = donors.filter(donor => {
+                const nameMatch = !nameFilter || donor.name.toLowerCase().includes(nameFilter);
+                const bloodMatch = !bloodFilter || donor.bloodGroup === bloodFilter;
+                const placeMatch = !placeFilter || donor.place.toLowerCase().includes(placeFilter);
+                
+                let eligibilityMatch = true;
+                if (eligibilityFilter === 'eligible') {
+                    eligibilityMatch = checkEligibility(donor.lastDonationDate);
+                } else if (eligibilityFilter === 'notEligible') {
+                    eligibilityMatch = !checkEligibility(donor.lastDonationDate);
+                }
+                
+                return nameMatch && bloodMatch && placeMatch && eligibilityMatch;
+            });
+
+            // Update display
+            const originalDonors = [...donors];
+            donors = filtered;
+            loadDonorTable();
+            donors = originalDonors;
+        }
+
+        // Show add stock modal
+        function showAddStockModal() {
+            document.getElementById('addStockModal').classList.add('active');
+        }
+
+        // Close modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Handle add stock
+        function handleAddStock(e) {
+            e.preventDefault();
+            
+            const bloodGroup = document.getElementById('stockBloodGroup').value;
+            const area = document.getElementById('stockArea').value;
+            const units = parseInt(document.getElementById('stockUnits').value);
+
+            // Find existing stock
+            const existingStock = bloodStock.find(s => 
+                s.bloodGroup === bloodGroup && s.area.toLowerCase() === area.toLowerCase()
+            );
+
+            if (existingStock) {
+                existingStock.unitsAvailable += units;
+                existingStock.lastUpdated = new Date().toISOString();
+            } else {
+                const newStock = {
+                    stockId: `S_${bloodGroup}_${area.replace(/\s+/g, '')}`,
+                    bloodGroup,
+                    area,
+                    unitsAvailable: units,
+                    lastUpdated: new Date().toISOString()
+                };
+                bloodStock.push(newStock);
+            }
+
+            loadStockTable();
+            loadAdminDashboard();
+            closeModal('addStockModal');
+            
+            // Reset form
+            e.target.reset();
+            
+            alert(`Successfully added ${units} units of ${bloodGroup} blood to ${area}`);
+        }
+
+        // Update stock
+        function updateStock(stockId, change) {
+            const stock = bloodStock.find(s => s.stockId === stockId);
+            if (stock) {
+                const newValue = stock.unitsAvailable + change;
+                if (newValue >= 0) {
+                    stock.unitsAvailable = newValue;
+                    stock.lastUpdated = new Date().toISOString();
+                    loadStockTable();
+                    loadAdminDashboard();
+                } else {
+                    alert('Stock cannot be negative!');
+                }
+            }
+        }
+
+        // Request donation
+        function requestDonation(donorId) {
+            selectedDonor = donors.find(d => d.donorId === donorId);
+            if (!selectedDonor) return;
+
+            const modal = document.getElementById('requestDonationModal');
+            const info = document.getElementById('requestDonorInfo');
+            
+            info.innerHTML = `
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <h4 style="margin-bottom: 10px;">Donor Information</h4>
+                    <p><strong>Name:</strong> ${selectedDonor.name}</p>
+                    <p><strong>Blood Group:</strong> <span class="blood-group">${selectedDonor.bloodGroup}</span></p>
+                    <p><strong>Place:</strong> ${selectedDonor.place}</p>
+                    <p><strong>Phone:</strong> ${selectedDonor.phone}</p>
+                    <p><strong>Total Donations:</strong> ${selectedDonor.totalDonations}</p>
+                </div>
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        // Handle request donation
+        function handleRequestDonation(e) {
+            e.preventDefault();
+            
+            const location = document.getElementById('collectionLocation').value;
+            const units = parseInt(document.getElementById('unitsRequired').value);
+            const notes = document.getElementById('requestNotes').value;
+
+            // Create donation record
+            const newDonation = {
+                recordId: 'R' + (1000 + donations.length + 1),
+                donorId: selectedDonor.donorId,
+                donorName: selectedDonor.name,
+                bloodGroup: selectedDonor.bloodGroup,
+                donationDate: new Date().toISOString().split('T')[0],
+                location: location,
+                adminName: currentUser.name,
+                unitsCollected: units
+            };
+
+            donations.push(newDonation);
+
+            // Update donor info
+            selectedDonor.lastDonationDate = newDonation.donationDate;
+            selectedDonor.totalDonations++;
+
+            // Update stock
+            const stock = bloodStock.find(s => 
+                s.bloodGroup === selectedDonor.bloodGroup && 
+                s.area.toLowerCase() === currentUser.place.toLowerCase()
+            );
+
+            if (stock) {
+                stock.unitsAvailable += units;
+                stock.lastUpdated = new Date().toISOString();
+            } else {
+                bloodStock.push({
+                    stockId: `S_${selectedDonor.bloodGroup}_${currentUser.place}`,
+                    bloodGroup: selectedDonor.bloodGroup,
+                    area: currentUser.place,
+                    unitsAvailable: units,
+                    lastUpdated: new Date().toISOString()
+                });
+            }
+
+            closeModal('requestDonationModal');
+            loadStockTable();
+            loadDonorTable();
+            loadAdminDashboard();
+            
+            // Reset form
+            e.target.reset();
+            
+            alert(`Donation request sent successfully to ${selectedDonor.name}!\n\nA notification has been sent to the donor.`);
+        }
+
+        // Export donors to CSV
+        function exportDonors() {
+            let csv = 'Donor ID,Name,Email,Place,Age,Blood Group,Phone,Total Donations,Last Donation\n';
+            
+            donors.forEach(donor => {
+                const lastDonation = donor.lastDonationDate || 'Never';
+                csv += `${donor.donorId},${donor.name},${donor.email},${donor.place},${donor.age},${donor.bloodGroup},${donor.phone},${donor.totalDonations},${lastDonation}\n`;
+            });
+
+            // Create download link
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `donors_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Download certificate
+        function downloadSingleCertificate(recordId) {
+            const donation = donations.find(d => d.recordId === recordId);
+            if (!donation) return;
+
+            alert(`Certificate for donation on ${donation.donationDate}\n\nThis will download a certificate PDF.\n\n✓ Donor: ${donation.donorName}\n✓ Blood Group: ${donation.bloodGroup}\n✓ Location: ${donation.location}\n✓ Date: ${new Date(donation.donationDate).toLocaleDateString('en-IN')}`);
+        }
+
+        // Download all certificates
+        function downloadCertificate() {
+            const donorDonations = donations.filter(d => d.donorId === currentUser.donorId);
+            
+            if (donorDonations.length === 0) {
+                alert('No donations to generate certificates for.');
+                return;
+            }
+
+            alert(`Downloading ${donorDonations.length} certificate(s)...\n\nThank you for saving lives!`);
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('oorumBloodSession');
+                currentUser = null;
+                document.getElementById('donorDashboard').classList.add('hidden');
+                document.getElementById('adminDashboard').classList.add('hidden');
+                document.getElementById('loginScreen').classList.remove('hidden');
+                
+                // Reset forms
+                document.getElementById('loginForm').reset();
+                document.getElementById('registerForm').reset();
+                isLoginMode = true;
+                document.getElementById('loginForm').classList.remove('hidden');
+                document.getElementById('registerForm').classList.add('hidden');
+                document.getElementById('toggleText').innerHTML = 'Don\'t have an account? <a href="#" onclick="toggleForm(); return false;">Register here</a>';
+                hideMessages();
+            }
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+            document.getElementById('successMessage').classList.add('hidden');
+            
+            setTimeout(() => {
+                errorDiv.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Show success message
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.classList.remove('hidden');
+            document.getElementById('errorMessage').classList.add('hidden');
+            
+            setTimeout(() => {
+                successDiv.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Hide messages
+        function hideMessages() {
+            document.getElementById('errorMessage').classList.add('hidden');
+            document.getElementById('successMessage').classList.add('hidden');
+        }
+
+        // Initialize app on load
+        window.addEventListener('DOMContentLoaded', init);
+
+        // Close modals when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
